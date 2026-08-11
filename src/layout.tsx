@@ -6,12 +6,14 @@ import {
     CreditCard,
     LogOut,
     UsersRound,
+    ChartColumn,
 } from "lucide-react";
 
 const navItems = [
+    { label: "Dashboard", path: "/dashboard", icon: ClipboardList },
     { label: "Groupes", path: "/groupes", icon: ClipboardList },
     { label: "Membres", path: "/membres", icon: UsersRound },
-    { label: "Portefeuille", path: "/portefeuille", icon: CreditCard },
+    { label: "Paiement", path: "/paiement", icon: CreditCard },
     { label: "Historique", path: "/historique", icon: Clock },
 ];
 
