@@ -18,7 +18,7 @@ db.connect((err) => {
     console.log("Connecté à MySQL !");
 });
 
-app.get("/", (req, res) => {
+app.get("/membres", (req, res) => {
     db.query("SELECT * FROM utilisateurs", (err, results) => {
         if (err) return res.status(500).json(err);
         res.json(results);
