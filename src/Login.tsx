@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { validateCredentials } from "./utils/fonction";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -16,7 +17,7 @@ function Login() {
     // Simulate API call
     setTimeout(() => {
       // Simple validation for demo
-      if (email === "angearielouattara@gmail.com" && password === "123") {
+      if (validateCredentials(email, password)) {
         // Navigate to dashboard on successful login
         navigate("/dashboard");
       } else {

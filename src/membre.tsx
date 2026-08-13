@@ -1,16 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { getStatusClass } from './utils/fonction';
 
 type Membre = {
     nom: string;
     prenom: string;
     telephone: string;
     statut: string;
-};
-
-const STATUT_STYLES = {
-    actif: "bg-emerald-200 text-emerald-700",
-    inactif: "bg-red-200 text-red-700",
-    suspendu: "bg-amber-200 text-amber-700" // Couleur "warning" (orange/jaune)
 };
 function membre() {
     const [data, setData] = useState<Membre[]>([]);
@@ -63,7 +58,7 @@ function membre() {
                                                 </div>
                                             </td>
                                             <td className="text-slate-600 hidden sm:table-cell">{d.telephone} </td>
-                                            <td className="hidden md:table-cell"><span className={`badge border-none px-3 ${STATUT_STYLES[d.statut] || "bg-gray-100 text-gray-700"}`}>{d.statut}</span></td>
+                                            <td className="hidden md:table-cell"><span className={`badge border-none px-3 ${getStatusClass(d.statut)}`}>{d.statut}</span></td>
 
                                             <td className="text-slate-700 hidden md:table-cell"></td>
 
