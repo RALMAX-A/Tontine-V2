@@ -11,7 +11,9 @@ export const getStatusClass = (status) => {
   const statutStyles = {
     actif: "bg-emerald-200 text-emerald-700",
     inactif: "bg-red-200 text-red-700",
+    annule: "bg-red-200 text-red-700",
     suspendu: "bg-amber-200 text-amber-700",
+    termine: "bg-success text-white",
   };
   return statutStyles[status] || "bg-gray-100 text-gray-700";
 };

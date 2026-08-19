@@ -35,7 +35,7 @@ function membre() {
                         </div>
 
                         <div className="overflow-x-auto rounded-2xl border border-gray-400">
-                            <table className="table w-full">
+                            <table className="table w-full bg-white">
                                 <thead>
                                     <tr className="text-xs text-red-00 uppercase bg-green-100 border-b border-gray-400">
                                         <th className="font-bold">Membre</th>
