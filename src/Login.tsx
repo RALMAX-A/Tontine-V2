@@ -1,29 +1,28 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 
 function Login() {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    // Simulate API call
-    setTimeout(() => {
-      // Simple validation for demo
-      if (email === "angearielouattara@gmail.com" && password === "123") {
-        // Navigate to dashboard on successful login
-        navigate("/dashboard");
-      } else {
-        setError("Email ou mot de passe incorrect");
-        setLoading(false);
-      }
-    }, 1000);
+    try {
+      await login(identifier, password);
+      navigate("/dashboard");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "La connexion a échoué");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -40,17 +39,17 @@ function Login() {
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-teal-700 mb-2">
-              Email
+            <label htmlFor="identifier" className="block text-sm font-medium text-teal-700 mb-2">
+              Email ou nom d'utilisateur
             </label>
             <input
-              id="email"
-              type="email"
-              autoComplete="email"
+              id="identifier"
+              type="text"
+              autoComplete="username"
               required
               className="block w-full rounded-md border border-teal-200 bg-white px-3 py-2 text-base font-normal text-teal-700 outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
             />
           </div>
 

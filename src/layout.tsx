@@ -1,13 +1,15 @@
 import "./App.css";
-import { Link, Outlet } from "react-router-dom";
+import { useState } from "react";
+import { Link, Outlet, useNavigate } from "react-router-dom";
 import {
     ClipboardList,
     Clock,
     CreditCard,
     LogOut,
     UsersRound,
-    ChartColumn,
+    Settings as SettingsIcon,
 } from "lucide-react";
+import { useAuth } from "./AuthContext";
 
 const navItems = [
     { label: "Dashboard", path: "/dashboard", icon: ClipboardList },
@@ -15,9 +17,24 @@ const navItems = [
     { label: "Membres", path: "/membres", icon: UsersRound },
     { label: "Paiement", path: "/paiement", icon: CreditCard },
     { label: "Historique", path: "/historique", icon: Clock },
+    { label: "Paramètres", path: "/parametres", icon: SettingsIcon },
 ];
 
 function Layout() {
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+    const [logoutError, setLogoutError] = useState("");
+
+    const handleLogout = async () => {
+        setLogoutError("");
+        try {
+            await logout();
+            navigate("/login", { replace: true });
+        } catch (cause) {
+            setLogoutError(cause instanceof Error ? cause.message : "La déconnexion a échoué");
+        }
+    };
+
     return (
         <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(20,184,166,0.12),_transparent_55%)] text-slate-800">
             <nav className="navbar sticky top-0 z-50 border-b border-white/10 bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-700 px-3 py-2 shadow-sm backdrop-blur md:px-6">
@@ -86,13 +103,15 @@ function Layout() {
                 </nav>
 
                 <div className="navbar-end">
-                    <a className="btn btn-warning border-0 px-4 font-semibold text-white shadow-sm hover:bg-red-500">
+                    <span className="mr-3 hidden text-sm text-white sm:inline">{user?.username}</span>
+                    <button type="button" onClick={handleLogout} className="btn btn-warning border-0 px-4 font-semibold text-white shadow-sm hover:bg-red-500">
                         <LogOut className="h-4 w-4" />
-                        Deconnexion
-                    </a>
+                        Déconnexion
+                    </button>
                 </div>
             </nav>
 
+            {logoutError && <p role="alert" className="bg-red-100 px-4 py-2 text-center text-sm text-red-800">{logoutError}</p>}
             <main>
                 <Outlet />
             </main>

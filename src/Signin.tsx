@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { request } from "./api";
 
 function Signin() {
+  const [username, setUsername] = useState("");
   const [nom, setNom] = useState("");
   const [prenom, setPrenom] = useState("");
   const [email, setEmail] = useState("");
@@ -13,14 +15,14 @@ function Signin() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError("");
     setSuccess("");
 
     // Basic validation
-    if (!nom || !prenom || !email || !telephone || !password || !confirmPassword) {
+    if (!username || !nom || !prenom || !email || !telephone || !password || !confirmPassword) {
       setError("Tous les champs sont obligatoires");
       setLoading(false);
       return;
@@ -32,22 +34,27 @@ function Signin() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères");
+    if (password.length < 8 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password)) {
+      setError("Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre");
       setLoading(false);
       return;
     }
 
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      await request("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ username, nom, prenom, email, telephone, password }),
+      });
       setSuccess("Compte créé avec succès ! Redirection vers la connexion...");
       setLoading(false);
 
-      // Redirect to login after 2 seconds
       setTimeout(() => {
         navigate("/login");
       }, 2000);
-    }, 1500);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "La création du compte a échoué");
+      setLoading(false);
+    }
   };
 
   return (
@@ -70,6 +77,24 @@ function Signin() {
         </div>
 
         <form className="space-y-6" onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="username" className="block text-sm font-medium text-teal-700 mb-2">
+              Nom d'utilisateur
+            </label>
+            <input
+              id="username"
+              type="text"
+              autoComplete="username"
+              minLength={3}
+              maxLength={30}
+              pattern="[A-Za-z0-9_.-]{3,30}"
+              required
+              className="block w-full rounded-md border border-teal-200 bg-white px-3 py-2 text-base font-normal text-teal-700 outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </div>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="nom" className="block text-sm font-medium text-teal-700 mb-2">
@@ -78,7 +103,7 @@ function Signin() {
               <input
                 id="nom"
                 type="text"
-                autoComplete="nom"
+                autoComplete="family-name"
                 required
                 className="block w-full rounded-md border border-teal-200 bg-white px-3 py-2 text-base font-normal text-teal-700 outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
                 value={nom}
@@ -93,7 +118,7 @@ function Signin() {
               <input
                 id="prenom"
                 type="text"
-                autoComplete="prenom"
+                autoComplete="given-name"
                 required
                 className="block w-full rounded-md border border-teal-200 bg-white px-3 py-2 text-base font-normal text-teal-700 outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
                 value={prenom}
@@ -124,7 +149,7 @@ function Signin() {
             <input
               id="telephone"
               type="tel"
-              autoComplete="telephone"
+              autoComplete="tel"
               required
               className="block w-full rounded-md border border-teal-200 bg-white px-3 py-2 text-base font-normal text-teal-700 outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
               value={telephone}
@@ -141,7 +166,8 @@ function Signin() {
               type="password"
               autoComplete="new-password"
               required
-              minLength={6}
+              minLength={8}
+              maxLength={72}
               className="block w-full rounded-md border border-teal-200 bg-white px-3 py-2 text-base font-normal text-teal-700 outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -157,7 +183,8 @@ function Signin() {
               type="password"
               autoComplete="new-password"
               required
-              minLength={6}
+              minLength={8}
+              maxLength={72}
               className="block w-full rounded-md border border-teal-200 bg-white px-3 py-2 text-base font-normal text-teal-700 outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

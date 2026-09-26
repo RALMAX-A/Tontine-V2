@@ -1,184 +1,171 @@
-function Groupe() {
-    return (
-        <div className="bg-stone-200 pb-15">
-            {/* card d'etats */}
-            <div className="mt-6 flex flex-col gap-3 p-4 sm:p-6 md:flex-row md:flex-wrap">
-                <div className="card card-border bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-700 w-full md:w-[calc(50%-0.375rem)] lg:w-[calc(25%-0.75rem)]">
-                    <div className="text-white card-body">
-                        <h2 className="card-title" style={{ color: "white", fontWeight: "bold", marginBottom: "9px" }}>CAGNOTTE TOTALE</h2>
-                        <p className="text-left text-2xl font-extrabold sm:text-3xl">
-                            1 450 000 F CFA
-                        </p>
-                        <p className="text-left">
-                            Sur 4 groupes
-                        </p>
-                    </div>
-                </div>
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "./AuthContext";
+import { request } from "./api";
 
-                <div className="card card-border bg-olive-100 w-full md:w-[calc(50%-0.375rem)] lg:w-[calc(25%-0.75rem)]">
-                    <div className="card-body">
-                        <h2 className="card-title" style={{ fontWeight: "bold", marginBottom: "9px" }}>MEMBRES ACTIFS</h2>
-                        <p className="text-left text-2xl font-extrabold sm:text-3xl">
-                            8
-                        </p>
-                        <p className="text-left">
-                            8 dans ce cycle
-                        </p>
-                    </div>
-                </div>
+type DashboardData = {
+  solde: number;
+  totalCotise: number;
+  totalRecu: number;
+  groupesActifs: {
+    id: number;
+    nom: string;
+    montant_cotisation: number;
+    devise: string;
+    nombre_membres: number;
+    cagnotte: number;
+    frequence: string;
+  }[];
+  prochainesEcheances: {
+    groupe_id: number;
+    groupe: string;
+    numero_cycle: number;
+    date_echeance: string;
+  }[];
+  activiteRecente: {
+    id: number;
+    type: "cotisation" | "versement";
+    montant: number;
+    date: string;
+    groupe: string;
+    statut: string;
+  }[];
+};
 
-                <div className="card card-border bg-olive-100 w-full md:w-[calc(50%-0.375rem)] lg:w-[calc(25%-0.75rem)]">
-                    <div className="card-body">
-                        <h2 className="card-title" style={{ fontWeight: "bold", marginBottom: "9px" }}>PROCHAIN VERSEMENT</h2>
-                        <p className="text-left text-2xl font-extrabold sm:text-3xl">
-                            15 Aout
-                        </p>
-                        <p className="text-left">
-                            Aminata Diallo : 400 000
-                        </p>
-                    </div>
-                </div>
-
-                <div className="card card-border bg-olive-100 w-full md:w-[calc(50%-0.375rem)] lg:w-[calc(25%-0.75rem)]">
-                    <div className="card-body">
-                        <h2 className="card-title" style={{ fontWeight: "bold", marginBottom: "9px" }}>RETARD</h2>
-                        <p className="text-left text-2xl font-extrabold sm:text-3xl">
-                            2
-                        </p>
-                        <p className="text-left">
-                            Membres en defaut
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            {/* groupes actifs */}
-            <div className="mt-4 flex flex-col gap-3 p-4 sm:p-8">
-                <div className="mb-2 ml-0 sm:ml-5">
-                    <h2 className="text-left card-title">GROUPES ACTIFS</h2>
-                </div>
-                <div className="mx-0 flex flex-col gap-2 sm:mx-10">
-                    <div className="card card-border bg-olive-100 w-full">
-                        <div className="card-body">
-                            <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                <div className="flex items-start gap-2">
-                                    <span className="mt-0.5 inline-block h-2.5 w-2.5 rounded-full bg-primary"></span>
-                                    <div className="min-w-0">
-                                        <h2 className="card-title" style={{ fontWeight: "bold", marginBottom: "9px" }}>Tontine famille OUATTARA</h2>
-                                        <p className="text-xs leading-5">8 membres . Mensuel . Mise 50 000 F CFA</p>
-                                    </div>
-                                </div>
-                                <div className="text-left sm:text-right">
-                                    <span className="text-sm font-bold card-title">400 000 F CFA</span>
-                                    <p className="text-[12px]">Prochain versement : 15 Aout 2025</p>
-                                </div>
-                            </div>
-                            <p className="text-left text-sm sm:text-[15px]">Beneficiaire : <span className="font-bold">Ariel OUATTARA </span></p>
-                            <progress className="progress progress-primary w-full" value="40" max="100"></progress>
-                        </div>
-                    </div>
-
-                    <div className="card card-border bg-olive-100 w-full">
-                        <div className="card-body">
-                            <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                <div className="flex items-start gap-2">
-                                    <span className="mt-0.5 inline-block h-2.5 w-2.5 rounded-full bg-secondary"></span>
-                                    <div className="min-w-0">
-                                        <h2 className="card-title" style={{ fontWeight: "bold", marginBottom: "9px" }}>Tontine famille SORO</h2>
-                                        <p className="text-xs leading-5">8 membres . Mensuel . Mise 50 000 F CFA</p>
-                                    </div>
-                                </div>
-                                <div className="text-left sm:text-right">
-                                    <span className="text-sm font-bold card-title">400 000 F CFA</span>
-                                    <p className="text-[12px]">Prochain versement : 15 Aout 2025</p>
-                                </div>
-                            </div>
-                            <p className="text-left text-sm sm:text-[15px]">Beneficiaire : <span className="font-bold">Ariel SORO </span></p>
-                            <progress className="progress progress-secondary w-full" value="80" max="100"></progress>
-                        </div>
-                    </div>
-
-                    <div className="card card-border bg-olive-100 w-full">
-                        <div className="card-body">
-                            <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                <div className="flex items-start gap-2">
-                                    <span className="mt-0.5 inline-block h-2.5 w-2.5 rounded-full bg-warning"></span>
-                                    <div className="min-w-0">
-                                        <h2 className="card-title" style={{ fontWeight: "bold", marginBottom: "9px" }}>Tontine famille COULIBALY</h2>
-                                        <p className="text-xs leading-5">8 membres . Mensuel . Mise 50 000 F CFA</p>
-                                    </div>
-                                </div>
-                                <div className="text-left sm:text-right">
-                                    <span className="text-sm font-bold card-title">400 000 F CFA</span>
-                                    <p className="text-[12px]">Prochain versement : 15 Aout 2025</p>
-                                </div>
-                            </div>
-                            <p className="text-left text-sm sm:text-[15px]">Beneficiaire : <span className="font-bold">Ariel COULIBALY </span></p>
-                            <progress className="progress progress-warning w-full" value="45" max="100"></progress>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* activite recente */}
-            <div className="mx-2 sm:mx-6">
-                <div className="mb-2 ml-0 sm:ml-5">
-                    <h2 className="text-left card-title">ACTIVITES RECENTES</h2>
-                </div>
-                <div className="card card-border bg-olive-100">
-                    <div className="card-body divide-y divide-stone-300 p-0">
-                        <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                            <div className="flex items-center gap-3">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white" style={{ backgroundColor: "#F97316" }}>
-                                    KA
-                                </span>
-                                <div>
-                                    <p className="font-bold">Kofi Asante</p>
-                                    <p className="text-xs text-stone-500">31 Jul 2026</p>
-                                </div>
-                            </div>
-                            <div className="text-left sm:text-right">
-                                <p className="font-bold text-emerald-600">+ 25 000 F CFA</p>
-                                <p className="text-xs text-stone-500">Cotisation</p>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                            <div className="flex items-center gap-3">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white" style={{ backgroundColor: "#3B82F6" }}>
-                                    IS
-                                </span>
-                                <div>
-                                    <p className="font-bold">Innocent Soro</p>
-                                    <p className="text-xs text-stone-500">30 Jul 2026</p>
-                                </div>
-                            </div>
-                            <div className="text-left sm:text-right">
-                                <p className="font-bold text-blue-600">→ 400 000 F CFA</p>
-                                <p className="text-xs text-stone-500">Versement</p>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                            <div className="flex items-center gap-3">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white" style={{ backgroundColor: "#14B8A6" }}>
-                                    AO
-                                </span>
-                                <div>
-                                    <p className="font-bold">Ariel OUATTARA</p>
-                                    <p className="text-xs text-stone-500">29 Jul 2026</p>
-                                </div>
-                            </div>
-                            <div className="text-left sm:text-right">
-                                <p className="font-bold text-emerald-600">+ 50 000 F CFA</p>
-                                <p className="text-xs text-stone-500">Cotisation</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+function formatAmount(value: number) {
+  return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(value))} F CFA`;
 }
 
-export default Groupe;
+function formatDate(value: string) {
+  return new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function Dashboard() {
+  const { user } = useAuth();
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    request<DashboardData>("/dashboard")
+      .then((result) => {
+        if (active) setData(result);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : "Impossible de charger le tableau de bord");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) return <p className="p-8 text-center">Chargement du tableau de bord...</p>;
+  if (error) return <p role="alert" className="m-6 rounded-lg bg-red-100 p-4 text-red-800">{error}</p>;
+  if (!data) return null;
+
+  return (
+    <section className="min-h-screen bg-stone-100 p-5 sm:p-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-7">
+          <h1 className="text-2xl font-bold text-slate-900">Bonjour {user?.prenom || user?.username}</h1>
+          <p className="mt-1 text-slate-600">Voici le résumé de vos tontines.</p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <article className="rounded-2xl bg-gradient-to-r from-teal-900 to-emerald-700 p-6 text-white shadow-sm">
+            <p className="text-sm font-semibold uppercase tracking-wide text-teal-100">Solde net</p>
+            <p className="mt-3 text-2xl font-bold">{formatAmount(data.solde)}</p>
+            <p className="mt-2 text-xs text-teal-100">Versements reçus moins cotisations payées</p>
+          </article>
+          <article className="rounded-2xl bg-white p-6 shadow-sm">
+            <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Total cotisé</p>
+            <p className="mt-3 text-2xl font-bold text-slate-900">{formatAmount(data.totalCotise)}</p>
+          </article>
+          <article className="rounded-2xl bg-white p-6 shadow-sm">
+            <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Groupes actifs</p>
+            <p className="mt-3 text-2xl font-bold text-slate-900">{data.groupesActifs.length}</p>
+          </article>
+        </div>
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-slate-900">Mes groupes actifs</h2>
+              <Link to="/groupes" className="text-sm font-semibold text-teal-800">Gérer les groupes</Link>
+            </div>
+            {data.groupesActifs.length === 0 ? (
+              <div className="rounded-xl bg-white p-6 text-slate-600">
+                Vous n'avez pas encore de groupe actif. <Link to="/groupes" className="font-semibold text-teal-800">Créer ou rejoindre un groupe</Link>.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {data.groupesActifs.map((group) => (
+                  <Link key={group.id} to={`/groupes/${group.id}`} className="block rounded-2xl bg-white p-5 shadow-sm transition hover:shadow-md">
+                    <div className="flex flex-wrap justify-between gap-3">
+                      <div>
+                        <h3 className="font-bold text-slate-900">{group.nom}</h3>
+                        <p className="mt-1 text-sm text-slate-500">{group.nombre_membres} membres · {group.frequence}</p>
+                      </div>
+                      <span className="text-sm font-semibold text-slate-700">{formatAmount(group.montant_cotisation)}</span>
+                    </div>
+                    <p className="mt-4 text-sm text-slate-600">Cagnotte du cycle : {formatAmount(group.cagnotte)}</p>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <div className="space-y-8">
+            <section className="rounded-2xl bg-white p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900">Prochaines échéances</h2>
+              {data.prochainesEcheances.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-600">Aucune échéance à venir n'est planifiée.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-slate-100">
+                  {data.prochainesEcheances.map((deadline) => (
+                    <li key={`${deadline.groupe_id}-${deadline.numero_cycle}`} className="py-3">
+                      <p className="font-semibold text-slate-800">{deadline.groupe}</p>
+                      <p className="text-sm text-slate-500">Cycle {deadline.numero_cycle} · {formatDate(deadline.date_echeance)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="rounded-2xl bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-slate-900">Activité récente</h2>
+                <Link to="/historique" className="text-sm font-semibold text-teal-800">Tout voir</Link>
+              </div>
+              {data.activiteRecente.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-600">Aucune transaction pour le moment.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-slate-100">
+                  {data.activiteRecente.map((activity) => (
+                    <li key={`${activity.type}-${activity.id}`} className="py-3">
+                      <div className="flex justify-between gap-2">
+                        <span className="font-semibold text-slate-800">{activity.type === "cotisation" ? "Cotisation" : "Versement reçu"}</span>
+                        <span className="text-sm font-semibold">{formatAmount(activity.montant)}</span>
+                      </div>
+                      <p className="text-sm text-slate-500">{activity.groupe} · {formatDate(activity.date)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default Dashboard;
