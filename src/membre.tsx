@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { request } from "./api";
 
 type Membre = {
     nom: string;
@@ -7,19 +8,26 @@ type Membre = {
     statut: string;
 };
 
+function statutStyle(statut: string) {
+    if (statut === "actif" || statut === "inactif" || statut === "suspendu") {
+        return STATUT_STYLES[statut];
+    }
+    return "bg-gray-100 text-gray-700";
+}
+
 const STATUT_STYLES = {
     actif: "bg-emerald-200 text-emerald-700",
     inactif: "bg-red-200 text-red-700",
     suspendu: "bg-amber-200 text-amber-700" // Couleur "warning" (orange/jaune)
 };
-function membre() {
+function Membre() {
     const [data, setData] = useState<Membre[]>([]);
+    const [error, setError] = useState("");
 
     useEffect(() => {
-        fetch('http://localhost:5000/membres')
-            .then(res => res.json())
-            .then((data: Membre[]) => setData(data))
-            .catch(err => console.log(err));
+        request<Membre[]>("/membres")
+            .then((members) => setData(members))
+            .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Impossible de charger les membres"));
     }, []);
 
 
@@ -40,6 +48,7 @@ function membre() {
                         </div>
 
                         <div className="overflow-x-auto rounded-2xl border border-gray-400">
+                            {error && <p role="alert" className="p-4 text-red-700">{error}</p>}
                             <table className="table w-full">
                                 <thead>
                                     <tr className="text-xs text-red-00 uppercase bg-green-100 border-b border-gray-400">
@@ -63,7 +72,7 @@ function membre() {
                                                 </div>
                                             </td>
                                             <td className="text-slate-600 hidden sm:table-cell">{d.telephone} </td>
-                                            <td className="hidden md:table-cell"><span className={`badge border-none px-3 ${STATUT_STYLES[d.statut] || "bg-gray-100 text-gray-700"}`}>{d.statut}</span></td>
+                                            <td className="hidden md:table-cell"><span className={`badge border-none px-3 ${statutStyle(d.statut)}`}>{d.statut}</span></td>
 
                                             <td className="text-slate-700 hidden md:table-cell"></td>
 
@@ -82,4 +91,4 @@ function membre() {
         </div>
     )
 }
-export default membre;
+export default Membre;

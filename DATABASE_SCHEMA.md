@@ -6,8 +6,8 @@ Exécutez ces instructions sur votre serveur MySQL pour configurer la base de do
 ## Création de la Base de Données
 
 ```sql
-CREATE DATABASE IF NOT EXISTS tontine_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE tontine_db;
+CREATE DATABASE IF NOT EXISTS db_tontine CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE db_tontine;
 ```
 
 ## Tables
@@ -18,6 +18,7 @@ Stocke les informations sur tous les membres/administrateurs de la plateforme to
 ```sql
 CREATE TABLE utilisateurs (
     id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(30) NOT NULL UNIQUE,
     nom VARCHAR(50) NOT NULL,
     prenom VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
@@ -47,6 +48,8 @@ CREATE TABLE groupes (
     devise VARCHAR(10) NOT NULL DEFAULT 'XAF',
     date_debut DATE NOT NULL,
     date_fin DATE NULL,
+    frequence ENUM('hebdomadaire', 'mensuel') NOT NULL DEFAULT 'mensuel',
+    code_invitation CHAR(12) NOT NULL UNIQUE,
     statut ENUM('actif', 'termine', 'annule') NOT NULL DEFAULT 'actif',
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -181,44 +184,7 @@ CREATE INDEX idx_cotisations_utilisateur ON cotisations(utilisateur_id);
 CREATE INDEX idx_paiements_groupe_cycle ON paiements(groupe_id, numero_cycle);
 ```
 
-## Exemple de Données (Optionnel)
-
-```sql
--- Insertion d'un utilisateur administrateur (mot de passe: admin123 -> hash avec bcrypt ou similaire)
-INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role) VALUES
-('Ouattara', 'Ariel', 'angearielouattara@gmail.com', '123', 'admin');
-
--- Insertion d'un groupe exemple
-INSERT INTO groupes (nom, description, montant_cotisation, date_debut) VALUES
-('Tontine Famille OUATTARA', 'Tontine familiale traditionnelle', 50000, '2026-01-01');
-
--- Ajout de membres au groupe (exemple)
-INSERT INTO groupes_membres (groupe_id, utilisateur_id, position) VALUES
-(1, 4, 1),
-(1, 5, 2),
-(1, 6, 3);
--- (En supposant que les ids utilisateurs 2,3,4 existent)
-
--- Premier cycle
-INSERT INTO cycles (groupe_id, numero_cycle, date_debut, statut) VALUES
-(1, 1, '2026-01-01', 'en_cours');
-
--- Cotisations pour le cycle 1
-INSERT INTO cotisations (groupe_id, utilisateur_id, numero_cycle, montant, statut) VALUES
-(1, 4, 1, 50000, 'payee'),
-(1, 5, 1, 50000, 'payee'),
-(1, 6, 1, 50000, 'payee');
-
--- Paiement pour le cycle 1 (bénéficiaire utilisateur_id = 2)
-INSERT INTO paiements (groupe_id, numero_cycle, beneficiaire_utilisateur_id, montant, date_paiement, statut) VALUES
-(1, 1, 4, 150000, NOW(), 'payee');
-```
-
--- 3 lignes d'exemple pour la table utilisateurs avec mot de passe en clair '123'
-INSERT INTO utilisateurs (nom, prenom, email, telephone, mot_de_passe, role, statut) VALUES
-('Dupont', 'Jean', 'jean.dupont@example.com', '0123456789', '123', 'membre', 'actif'),
-('Martin', 'Sophie', 'sophie.martin@example.com', '0987654321', '123', 'membre', 'actif'),
-('Bernard', 'Pierre', 'pierre.bernard@example.com', '0555555555', '123', 'admin', 'actif');
+Les comptes doivent être créés via l'API d'inscription pour que les mots de passe soient hachés. Créez les groupes depuis l'application afin qu'un code d'invitation aléatoire leur soit attribué.
 
 ## Notes Importantes
 
@@ -228,7 +194,9 @@ INSERT INTO utilisateurs (nom, prenom, email, telephone, mot_de_passe, role, sta
 - La table `paiements` lie un `groupe`, un `numero_cycle` et un `utilisateur` bénéficiaire
 - Chaque cycle d'un groupe a exactement un paiement mais peut avoir plusieurs cotisations (une par membre)
 - Ajustez les types de données et les tailles selon vos besoins spécifiques
-- Les mots de passe doivent être hachés avec un algorithme puissant (bcrypt, argon2) avant stockage
+- Les mots de passe doivent être hachés avec bcrypt avant stockage. Ne créez jamais de compte avec un mot de passe en clair.
+- Pour une base `db_tontine` existante, exécutez une seule fois `backend/migrations/001_auth_group_invites.sql`.
+- Les mots de passe déjà stockés en clair ne sont pas acceptés par l'authentification; réinitialisez-les avant le déploiement.
 - Assurez-vous d'avoir des procédures de sauvegarde et de maintenance appropriées
 
 --
