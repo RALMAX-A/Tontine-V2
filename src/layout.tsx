@@ -8,14 +8,7 @@ import {
     UsersRound,
     ChartColumn,
 } from "lucide-react";
-
-const navItems = [
-    { label: "Dashboard", path: "/dashboard", icon: ClipboardList },
-    { label: "Groupes", path: "/groupes", icon: ClipboardList },
-    { label: "Membres", path: "/membres", icon: UsersRound },
-    { label: "Paiement", path: "/paiement", icon: CreditCard },
-    { label: "Historique", path: "/historique", icon: Clock },
-];
+import { navItems } from "./utils/fonction";
 
 function Layout() {
     return (
@@ -44,7 +37,10 @@ function Layout() {
                             </svg>
                         </div>
                         <ul className="menu menu-sm dropdown-content mt-3 w-56 rounded-box border border-slate-200 bg-white p-2 text-slate-700 shadow-xl">
-                            {navItems.map(({ label, path, icon: Icon }) => (
+                            {navItems.map(({ label, path, iconName }) => {
+                              const iconMap = { ClipboardList, UsersRound, CreditCard, Clock };
+                              const Icon = iconMap[iconName] || ClipboardList;
+                              return (
                                 <li key={label}>
                                     <Link
                                         to={path}
@@ -54,7 +50,8 @@ function Layout() {
                                         {label}
                                     </Link>
                                 </li>
-                            ))}
+                              );
+                            })}
                         </ul>
                     </div>
 
@@ -71,7 +68,10 @@ function Layout() {
 
                 <nav className="navbar-center hidden lg:flex">
                     <ul className="menu menu-horizontal gap-1 px-1 text-sm font-medium">
-                        {navItems.map(({ label, path, icon: Icon }) => (
+                        {navItems.map(({ label, path, iconName }) => {
+                          const iconMap = { ClipboardList, UsersRound, CreditCard, Clock };
+                          const Icon = iconMap[iconName] || ClipboardList;
+                          return (
                             <li key={label}>
                                 <Link
                                     to={path}
@@ -81,7 +81,8 @@ function Layout() {
                                     {label}
                                 </Link>
                             </li>
-                        ))}
+                          );
+                        })}
                     </ul>
                 </nav>
 

@@ -25,4 +25,12 @@ app.get("/membres", (req, res) => {
     });
 });
 
+app.get("/groupes", (req, res) => {
+  db.query("SELECT * FROM groupes", (err, results) => {
+    if (err) return res.status(500).json(err);
+    res.json(results);
+  });
+
+});
+
 app.listen(5000, () => console.log("Serveur lancé sur le port 5000"));

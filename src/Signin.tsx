@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { isRequired, passwordsMatch, isMinLength } from "./utils/fonction";
 
 function Signin() {
   const [nom, setNom] = useState("");
@@ -20,19 +21,19 @@ function Signin() {
     setSuccess("");
 
     // Basic validation
-    if (!nom || !prenom || !email || !telephone || !password || !confirmPassword) {
+    if (!isRequired(nom) || !isRequired(prenom) || !isRequired(email) || !isRequired(telephone) || !isRequired(password) || !isRequired(confirmPassword)) {
       setError("Tous les champs sont obligatoires");
       setLoading(false);
       return;
     }
 
-    if (password !== confirmPassword) {
+    if (!passwordsMatch(password, confirmPassword)) {
       setError("Les mots de passe ne correspondent pas");
       setLoading(false);
       return;
     }
 
-    if (password.length < 6) {
+    if (!isMinLength(password, 6)) {
       setError("Le mot de passe doit contenir au moins 6 caractères");
       setLoading(false);
       return;
